@@ -1,0 +1,24 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+*.tfplan
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+
+# Local state / plan backups
+backups/
+
+# Secrets and generated TLS material
+*.key
+*.pem
+*.crt
+
+# Build output
+foobar-api/whoami
+
+# Archives
+*.tar.gz
