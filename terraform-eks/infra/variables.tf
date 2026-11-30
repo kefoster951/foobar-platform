@@ -1,0 +1,26 @@
+variable "us_region" {
+  type    = string
+  default = "us-east-1"
+}
+
+variable "eu_region" {
+  type    = string
+  default = "eu-west-1"
+}
+
+variable "kubernetes_version" {
+  type    = string
+  default = "1.33"
+}
+
+variable "api_allowed_cidrs" {
+  description = "CIDRs allowed to reach the public EKS API endpoint. Set this to your own IP/32."
+  type        = list(string)
+  default     = ["0.0.0.0/0"] # restrict this!
+}
+
+variable "dns_zone_name" {
+  description = "Public Route53 zone used for the API hostnames and ACME DNS-01 challenges"
+  type        = string
+  default     = "aws.kennethfoster.xyz"
+}
