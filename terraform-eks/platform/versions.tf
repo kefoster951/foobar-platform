@@ -2,6 +2,10 @@ terraform {
   required_version = ">= 1.10" # S3 native locking (use_lockfile)
 
   required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.95"
+    }
     kubernetes = {
       source  = "hashicorp/kubernetes"
       version = "~> 3.6"

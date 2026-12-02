@@ -5,3 +5,12 @@ output "ingress_lb_hostnames" {
     eu = module.eu.ingress_lb_hostname
   }
 }
+
+output "api_endpoints" {
+  description = "Public API URLs"
+  value = {
+    global = "https://${local.api_fqdn}"
+    us     = "https://${local.infra.us.regional_api_fqdn}"
+    eu     = "https://${local.infra.eu.regional_api_fqdn}"
+  }
+}

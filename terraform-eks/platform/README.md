@@ -10,6 +10,7 @@ Per-cluster add-ons, managed by Terraform with the Kubernetes and Helm providers
 | ClusterIssuers: `selfsigned`, `letsencrypt-staging`, `letsencrypt-production` | local chart `charts/cluster-issuers` |
 | Traefik (2 replicas, one per node) behind an AWS NLB | `helm_release`, chart version pinned |
 | Reloader (opt-in restarts on Secret changes) | `helm_release`, chart version pinned |
+| Route53: `us.api` / `eu.api` per region, `api` latency-routed with HTTPS health checks | `dns.tf` (root) |
 
 This layer is separate from `../infra` because the Kubernetes/Helm providers need a
 running cluster to plan against. Its only input is `infra`'s outputs (read with
@@ -23,6 +24,7 @@ both clusters.
 export AWS_PROFILE=<sso-profile>   # providers authenticate with `aws eks get-token`
 make init plan apply
 terraform output ingress_lb_hostnames   # NLB DNS name per cluster
+terraform output api_endpoints          # public API URLs
 ```
 
 ## Design notes
@@ -43,3 +45,10 @@ terraform output ingress_lb_hostnames   # NLB DNS name per cluster
   client IP to the app would need PROXY protocol support in the app.
 - **Reloader** is opt-in (`secret.reloader.stakater.com/reload` on a workload). The
   app reads its certificate only at start-up, so renewals are picked up by a restart.
+- **DNS follows the load balancer, not the app**: records point at each cluster's
+  Traefik NLB, which this layer owns, and `api.<zone>` needs both clusters at once
+  (latency routing + per-region health checks), so it is managed here rather than
+  by app deployments. Health checks hit `https://<region>.api.<zone>/health` with
+  SNI, exercising DNS -> NLB -> Traefik -> app TLS end to end; a failing region is
+  withdrawn from `api.<zone>`. external-dns would be the next step for self-service
+  per-team hostnames.
