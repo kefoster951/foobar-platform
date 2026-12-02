@@ -9,8 +9,9 @@ variable "eu_region" {
 }
 
 variable "kubernetes_version" {
-  type    = string
-  default = "1.33"
+  description = "EKS Kubernetes version. Keep it in standard support (aws eks describe-cluster-versions); extended support bills the control plane at 6x."
+  type        = string
+  default     = "1.37"
 }
 
 variable "api_allowed_cidrs" {

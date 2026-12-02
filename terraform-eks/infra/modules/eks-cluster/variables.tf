@@ -12,8 +12,8 @@ variable "az_count" {
 }
 
 variable "kubernetes_version" {
-  type    = string
-  default = "1.33"
+  description = "Set by the root module so both clusters always run the same version"
+  type        = string
 }
 
 variable "api_allowed_cidrs" {
