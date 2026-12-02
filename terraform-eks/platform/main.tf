@@ -6,6 +6,8 @@ module "us" {
   dns_zone_name              = local.dns_zone_name
   cert_manager_chart_version = var.cert_manager_chart_version
   acme_email                 = var.acme_email
+  traefik_chart_version      = var.traefik_chart_version
+  reloader_chart_version     = var.reloader_chart_version
 }
 
 module "eu" {
@@ -16,4 +18,6 @@ module "eu" {
   dns_zone_name              = local.dns_zone_name
   cert_manager_chart_version = var.cert_manager_chart_version
   acme_email                 = var.acme_email
+  traefik_chart_version      = var.traefik_chart_version
+  reloader_chart_version     = var.reloader_chart_version
 }

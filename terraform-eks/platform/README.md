@@ -8,6 +8,8 @@ Per-cluster add-ons, managed by Terraform with the Kubernetes and Helm providers
 | cert-manager | `helm_release`, chart version pinned |
 | DNS-01 service account + token-request RBAC | `kubernetes_*` resources |
 | ClusterIssuers: `selfsigned`, `letsencrypt-staging`, `letsencrypt-production` | local chart `charts/cluster-issuers` |
+| Traefik (2 replicas, one per node) behind an AWS NLB | `helm_release`, chart version pinned |
+| Reloader (opt-in restarts on Secret changes) | `helm_release`, chart version pinned |
 
 This layer is separate from `../infra` because the Kubernetes/Helm providers need a
 running cluster to plan against. Its only input is `infra`'s outputs (read with
@@ -19,9 +21,8 @@ both clusters.
 
 ```bash
 export AWS_PROFILE=<sso-profile>   # providers authenticate with `aws eks get-token`
-terraform init
-terraform plan -out=tfplan
-terraform apply tfplan
+make init plan apply
+terraform output ingress_lb_hostnames   # NLB DNS name per cluster
 ```
 
 ## Design notes
@@ -30,3 +31,13 @@ terraform apply tfplan
   every call; data-source tokens expire after 15 minutes and break long Helm installs.
 - **ClusterIssuers** are a local Helm chart rather than `kubernetes_manifest`, which
   requires the cert-manager CRDs to exist at plan time and cannot plan a new cluster.
+- **Traefik** only routes TCP by SNI with TLS passthrough (`IngressRouteTCP`): the app
+  terminates TLS itself with the certificate stored on its PVC. `:80` redirects to
+  `:443`; the dashboard and metrics ports are not exposed on the load balancer.
+- **NLB via the in-tree AWS cloud provider** (`aws-load-balancer-type: nlb`) keeps the
+  platform small. The AWS Load Balancer Controller is the production choice (IP
+  targets, TLS policies, target group control) at the cost of another IRSA role.
+- **`externalTrafficPolicy: Local`** preserves the client IP; the NLB health-checks
+  each node and only sends traffic to nodes running a Traefik pod.
+- **Reloader** is opt-in (`secret.reloader.stakater.com/reload` on a workload). The
+  app reads its certificate only at start-up, so renewals are picked up by a restart.

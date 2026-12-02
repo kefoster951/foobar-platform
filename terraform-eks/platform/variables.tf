@@ -18,3 +18,13 @@ variable "acme_email" {
   type        = string
   default     = ""
 }
+
+variable "traefik_chart_version" {
+  type    = string
+  default = "43.0.0"
+}
+
+variable "reloader_chart_version" {
+  type    = string
+  default = "2.2.21"
+}

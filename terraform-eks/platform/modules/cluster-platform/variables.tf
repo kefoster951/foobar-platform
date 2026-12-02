@@ -30,3 +30,11 @@ variable "acme_profile" {
   type        = string
   default     = "tlsserver"
 }
+
+variable "traefik_chart_version" {
+  type = string
+}
+
+variable "reloader_chart_version" {
+  type = string
+}
