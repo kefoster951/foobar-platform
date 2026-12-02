@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cluster-issuers
+description: cert-manager ClusterIssuers (self-signed, Let's Encrypt staging and production via Route53 DNS-01)
+type: application
+# Bump on every template change: Helm only upgrades a local chart when its version or values change.
+version: 0.1.0

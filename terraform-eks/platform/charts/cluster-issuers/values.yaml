@@ -1,0 +1,15 @@
+acme:
+  # Optional ACME account contact.
+  email: ""
+  profile: tlsserver
+  servers:
+    staging: https://acme-staging-v02.api.letsencrypt.org/directory
+    production: https://acme-v02.api.letsencrypt.org/directory
+
+dns01:
+  region: ""
+  # IAM role assumed with a token for serviceAccountName (IRSA-style).
+  role: ""
+  serviceAccountName: ""
+  # Only solve challenges for names in these zones.
+  dnsZones: []

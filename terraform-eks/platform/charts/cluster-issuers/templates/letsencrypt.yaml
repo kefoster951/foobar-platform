@@ -1,0 +1,31 @@
+{{- $dns01 := required "dns01 settings are required" .Values.dns01 }}
+{{- range $env, $server := .Values.acme.servers }}
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-{{ $env }}
+spec:
+  acme:
+    server: {{ $server }}
+    {{- with $.Values.acme.email }}
+    email: {{ . }}
+    {{- end }}
+    {{- with $.Values.acme.profile }}
+    profile: {{ . }}
+    {{- end }}
+    privateKeySecretRef:
+      name: letsencrypt-{{ $env }}
+    solvers:
+      - selector:
+          dnsZones:
+            {{- toYaml (required "dns01.dnsZones is required" $dns01.dnsZones) | nindent 12 }}
+        dns01:
+          route53:
+            region: {{ required "dns01.region is required" $dns01.region }}
+            role: {{ required "dns01.role is required" $dns01.role }}
+            auth:
+              kubernetes:
+                serviceAccountRef:
+                  name: {{ required "dns01.serviceAccountName is required" $dns01.serviceAccountName }}
+{{- end }}
