@@ -1,3 +1,13 @@
+variable "state_bucket" {
+  description = "S3 bucket holding the infra layer's state (the bucket in ../backend.hcl; the Makefile sets it)"
+  type        = string
+}
+
+variable "state_region" {
+  type    = string
+  default = "us-east-1"
+}
+
 variable "cert_manager_chart_version" {
   type    = string
   default = "v1.21.3"

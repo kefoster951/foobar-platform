@@ -22,3 +22,6 @@ foobar-api/whoami
 
 # Archives
 *.tar.gz
+
+# Generated partial backend config (names an account-specific bucket)
+backend.hcl

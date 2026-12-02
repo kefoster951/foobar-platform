@@ -1,7 +1,7 @@
 .PHONY: init plan apply kubeconfig destroy
 
 init:
-	terraform init
+	terraform init -backend-config=../backend.hcl
 
 plan:
 	terraform plan -out=tfplan

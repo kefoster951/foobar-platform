@@ -1,0 +1,5 @@
+# Generated as backend.hcl by `bootstrap` (terraform apply). Shown for reference.
+bucket       = "foobar-platform-tfstate-xxxxxxxx"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true
