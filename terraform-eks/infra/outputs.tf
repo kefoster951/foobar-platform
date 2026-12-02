@@ -2,9 +2,13 @@ output "us" {
   value = {
     cluster_name = module.cluster_us.cluster_name
     endpoint     = module.cluster_us.cluster_endpoint
-    kubeconfig   = module.cluster_us.kubeconfig_command
+    region       = module.cluster_us.region
 
-    cert_manager_role_arn = module.cluster_us.cert_manager_role_arn
+    certificate_authority_data = module.cluster_us.cluster_certificate_authority_data
+    kubeconfig                 = module.cluster_us.kubeconfig_command
+
+    cert_manager_role_arn        = module.cluster_us.cert_manager_role_arn
+    cert_manager_service_account = module.cluster_us.cert_manager_service_account
   }
 }
 
@@ -12,8 +16,16 @@ output "eu" {
   value = {
     cluster_name = module.cluster_eu.cluster_name
     endpoint     = module.cluster_eu.cluster_endpoint
-    kubeconfig   = module.cluster_eu.kubeconfig_command
+    region       = module.cluster_eu.region
 
-    cert_manager_role_arn = module.cluster_eu.cert_manager_role_arn
+    certificate_authority_data = module.cluster_eu.cluster_certificate_authority_data
+    kubeconfig                 = module.cluster_eu.kubeconfig_command
+
+    cert_manager_role_arn        = module.cluster_eu.cert_manager_role_arn
+    cert_manager_service_account = module.cluster_eu.cert_manager_service_account
   }
+}
+
+output "dns_zone_name" {
+  value = var.dns_zone_name
 }
