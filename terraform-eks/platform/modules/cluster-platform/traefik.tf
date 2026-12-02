@@ -55,8 +55,9 @@ resource "helm_release" "traefik" {
         "service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled" = "true"
       }
       spec = {
-        # Keep the client source IP (the app echoes RemoteAddr); the NLB only
-        # targets nodes that run a Traefik pod.
+        # Keep the client source IP at Traefik (access logs); the NLB only
+        # targets nodes that run a Traefik pod. With TCP passthrough the app
+        # sees Traefik's address unless PROXY protocol is used.
         externalTrafficPolicy = "Local"
       }
     }

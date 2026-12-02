@@ -37,7 +37,9 @@ terraform output ingress_lb_hostnames   # NLB DNS name per cluster
 - **NLB via the in-tree AWS cloud provider** (`aws-load-balancer-type: nlb`) keeps the
   platform small. The AWS Load Balancer Controller is the production choice (IP
   targets, TLS policies, target group control) at the cost of another IRSA role.
-- **`externalTrafficPolicy: Local`** preserves the client IP; the NLB health-checks
-  each node and only sends traffic to nodes running a Traefik pod.
+- **`externalTrafficPolicy: Local`** preserves the client IP up to Traefik (access
+  logs); the NLB health-checks each node and only sends traffic to nodes running a
+  Traefik pod. With TCP passthrough the app sees Traefik's address; forwarding the
+  client IP to the app would need PROXY protocol support in the app.
 - **Reloader** is opt-in (`secret.reloader.stakater.com/reload` on a workload). The
   app reads its certificate only at start-up, so renewals are picked up by a restart.
