@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+patches:
+  # Certificate: api.<zone> (shared, latency-routed) + us.api.<zone> (this region).
+  - target: { kind: Certificate, name: foobar-tls }
+    patch: |
+      - op: add
+        path: /spec/dnsNames/-
+        value: us.api.aws.kennethfoster.xyz
+  - target: { kind: IngressRouteTCP, name: foobar-api }
+    patch: |
+      - op: replace
+        path: /spec/routes/0/match
+        value: HostSNI(`api.aws.kennethfoster.xyz`) || HostSNI(`us.api.aws.kennethfoster.xyz`)
+  # Shows which region answered in the API response.
+  - target: { kind: Deployment, name: foobar-api }
+    patch: |
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0/value
+        value: us

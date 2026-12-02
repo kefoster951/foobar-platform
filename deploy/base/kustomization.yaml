@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: foobar
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: foobar-api
+      app.kubernetes.io/part-of: foobar
+    includeSelectors: true
+
+resources:
+  - namespace.yaml
+  - certificate.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingressroutetcp.yaml
+
+# The image tag is the contract with the app repo: bump it here to release.
+images:
+  - name: foobar-api
+    newName: ghcr.io/kefoster951/foobar-api
+    newTag: "1.0.0"

@@ -1,0 +1,12 @@
+# Where the API reads its certificate (/cert). EBS is ReadWriteOnce: one node
+# at a time, hence one replica and the Recreate strategy.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: foobar-cert
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: gp3
+  resources:
+    requests:
+      storage: 1Gi

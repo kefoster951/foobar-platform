@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: foobar-api
+  annotations:
+    # Restart when cert-manager renews the Secret; the init container then
+    # copies the new key pair onto the PVC (the app reads it only at start-up).
+    secret.reloader.stakater.com/reload: foobar-tls
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532 # PVC and Secret files become group-readable by the app
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: copy-cert
+          image: busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+          # Write to temp names then rename, so the app never sees half a file.
+          command:
+            - sh
+            - -ec
+            - |
+              cp /tls/tls.crt /cert/.cert.pem && mv /cert/.cert.pem /cert/cert.pem
+              cp /tls/tls.key /cert/.key.pem  && mv /cert/.key.pem  /cert/key.pem
+              chmod 0440 /cert/cert.pem /cert/key.pem
+          securityContext: &restricted
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 32Mi }
+          volumeMounts:
+            - { name: tls-secret, mountPath: /tls, readOnly: true }
+            - { name: cert, mountPath: /cert }
+      containers:
+        - name: api
+          image: foobar-api
+          args: ["--port=8443"]
+          env:
+            - name: WHOAMI_NAME
+              value: base # set per region by the overlay
+          ports:
+            - { name: https, containerPort: 8443 }
+          securityContext: *restricted
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits: { memory: 128Mi }
+          volumeMounts:
+            - { name: cert, mountPath: /cert, readOnly: true }
+      volumes:
+        - name: cert
+          persistentVolumeClaim:
+            claimName: foobar-cert
+        - name: tls-secret
+          secret:
+            secretName: foobar-tls
+            defaultMode: 0440

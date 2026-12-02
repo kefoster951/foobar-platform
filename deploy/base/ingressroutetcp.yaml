@@ -1,0 +1,15 @@
+# Traefik routes on the TLS SNI and forwards the encrypted stream untouched;
+# the API terminates TLS with the certificate from its PVC.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRouteTCP
+metadata:
+  name: foobar-api
+spec:
+  entryPoints: [websecure]
+  routes:
+    - match: HostSNI(`api.aws.kennethfoster.xyz`)
+      services:
+        - name: foobar-api
+          port: 8443
+  tls:
+    passthrough: true
