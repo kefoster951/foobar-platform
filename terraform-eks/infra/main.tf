@@ -32,6 +32,9 @@ data "aws_iam_roles" "sso_admin" {
 }
 
 locals {
+  # Global API name (latency-routed across both regions) and per-region names.
+  api_fqdn = "${var.api_hostname}.${var.dns_zone_name}"
+
   # Cluster admins are declared explicitly; root is intentionally not included.
   cluster_admin_principal_arns = {
     sso_admin = one(data.aws_iam_roles.sso_admin.arns)

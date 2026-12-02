@@ -24,3 +24,9 @@ variable "dns_zone_name" {
   type        = string
   default     = "aws.kennethfoster.xyz"
 }
+
+variable "api_hostname" {
+  description = "Label of the global API name. Clients use <api_hostname>.<dns_zone_name>; each region also gets <region>.<api_hostname>.<dns_zone_name>."
+  type        = string
+  default     = "api"
+}
