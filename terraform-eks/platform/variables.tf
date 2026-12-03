@@ -28,3 +28,13 @@ variable "reloader_chart_version" {
   type    = string
   default = "2.2.21"
 }
+
+variable "kube_prometheus_stack_chart_version" {
+  type    = string
+  default = "94.4.1"
+}
+
+variable "blackbox_exporter_chart_version" {
+  type    = string
+  default = "12.0.0"
+}

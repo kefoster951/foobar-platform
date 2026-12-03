@@ -66,9 +66,19 @@ resource "helm_release" "traefik" {
     accessLog = { enabled = true, format = "json" }
 
     # Prometheus metrics stay on the internal "metrics" entrypoint (:9100),
-    # which is not exposed on the load balancer.
-    metrics = { prometheus = { entryPoint = "metrics" } }
+    # which is not exposed on the load balancer; a separate ClusterIP Service
+    # and ServiceMonitor let Prometheus scrape it.
+    metrics = {
+      prometheus = {
+        entryPoint     = "metrics"
+        service        = { enabled = true }
+        serviceMonitor = { enabled = true }
+      }
+    }
   })]
+
+  # The ServiceMonitor CRD comes from kube-prometheus-stack.
+  depends_on = [helm_release.kube_prometheus_stack]
 }
 
 # Read back the Service to learn the NLB's DNS name once AWS has assigned it.

@@ -38,3 +38,16 @@ variable "traefik_chart_version" {
 variable "reloader_chart_version" {
   type = string
 }
+
+variable "kube_prometheus_stack_chart_version" {
+  type = string
+}
+
+variable "blackbox_exporter_chart_version" {
+  type = string
+}
+
+variable "probe_targets" {
+  description = "Endpoints the blackbox exporter probes, name => URL"
+  type        = map(string)
+}

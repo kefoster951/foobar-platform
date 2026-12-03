@@ -12,3 +12,10 @@ plan:
 
 apply:
 	terraform apply tfplan
+
+# Grafana is not exposed publicly: print the generated admin password, then
+# port-forward to http://localhost:3000.   Usage: make grafana-us | grafana-eu
+grafana-%:
+	@kubectl --context foobar-$* -n monitoring get secret kube-prometheus-stack-grafana \
+		-o jsonpath='{.data.admin-password}' | base64 -d | xargs echo "user: admin  password:"
+	kubectl --context foobar-$* -n monitoring port-forward svc/kube-prometheus-stack-grafana 3000:80

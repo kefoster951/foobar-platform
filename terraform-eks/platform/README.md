@@ -11,6 +11,8 @@ Per-cluster add-ons, managed by Terraform with the Kubernetes and Helm providers
 | Traefik (2 replicas, one per node) behind an AWS NLB | `helm_release`, chart version pinned |
 | Reloader (opt-in restarts on Secret changes) | `helm_release`, chart version pinned |
 | Route53: `us.api` / `eu.api` per region, `api` latency-routed with HTTPS health checks | `dns.tf` (root) |
+| Prometheus + Grafana (kube-prometheus-stack, no Alertmanager) | `helm_release`, chart version pinned |
+| Blackbox exporter probing the public API endpoints from both clusters | `helm_release`, chart version pinned |
 
 This layer is separate from `../infra` because the Kubernetes/Helm providers need a
 running cluster to plan against. Its only input is `infra`'s outputs (read with
@@ -52,3 +54,32 @@ terraform output api_endpoints          # public API URLs
   SNI, exercising DNS -> NLB -> Traefik -> app TLS end to end; a failing region is
   withdrawn from `api.<zone>`. external-dns would be the next step for self-service
   per-team hostnames.
+
+## Monitoring
+
+Metrics only (no alert routing yet), one Prometheus and Grafana per cluster:
+
+| Source | What it shows |
+|---|---|
+| blackbox exporter | `probe_success`, latency and **the expiry of the certificate the API actually serves** for `api`, `us.api` and `eu.api`, probed from both clusters (each region also watches the other) |
+| cert-manager ServiceMonitor | certificate Ready status and expiry as cert-manager sees it |
+| Traefik ServiceMonitor | connections per entrypoint (TLS passthrough means no per-request L7 metrics) |
+| kube-state-metrics, node-exporter, kubelet | pods, restarts, PVC usage, node resources |
+
+Comparing the blackbox certificate expiry with cert-manager's shows whether a renewed
+certificate actually reached the PVC and the running app.
+
+```bash
+make grafana-us   # prints the generated admin password, then port-forwards to http://localhost:3000
+```
+
+Dashboards: the stack's Kubernetes defaults plus, in the **Platform** folder, Blackbox
+Exporter (13659), cert-manager (20842) and Traefik (17347) from grafana.com.
+
+- The `monitoring` namespace is managed by Terraform, not Helm: `helm uninstall` keeps
+  Prometheus's StatefulSet PVC, so deleting the namespace on destroy is what removes
+  its EBS volume.
+- cert-manager and Traefik depend on kube-prometheus-stack because their
+  ServiceMonitors need its CRDs.
+- Improvements: Alertmanager routing, Amazon Managed Prometheus/Grafana (or Thanos) for
+  a single cross-cluster view.

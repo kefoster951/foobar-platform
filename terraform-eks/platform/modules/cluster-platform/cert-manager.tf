@@ -43,11 +43,13 @@ resource "helm_release" "cert_manager" {
     ]
 
     prometheus = {
-      enabled = true
-      # Enabled once the Prometheus Operator CRDs exist (monitoring step).
-      servicemonitor = { enabled = false }
+      enabled        = true
+      servicemonitor = { enabled = true }
     }
   })]
+
+  # The ServiceMonitor CRD comes from kube-prometheus-stack.
+  depends_on = [helm_release.kube_prometheus_stack]
 }
 
 # Identity the Route53 DNS-01 solver runs as. cert-manager requests a token
